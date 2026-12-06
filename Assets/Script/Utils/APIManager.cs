@@ -1186,6 +1186,44 @@ public class APIManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// GET the MLM commission ledger for this player - every cut they earned
+    /// from someone in their downline placing a bet.
+    ///
+    /// Route is "mlm/commissions", NOT "commissions": it hangs off the MLM
+    /// group in routes/api.php, unlike the referral endpoints above.
+    /// </summary>
+    public void GetCommissionList(Action<bool, string, CommissionListData> callback)
+    {
+        StartCoroutine(GetCommissionListCoroutine(callback));
+    }
+
+    private IEnumerator GetCommissionListCoroutine(Action<bool, string, CommissionListData> callback)
+    {
+        string url = $"{baseUrl}/mlm/commissions";
+
+        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        {
+            request.certificateHandler = new BypassCertificateHandler();
+            request.timeout = (int)requestTimeout;
+            if (!string.IsNullOrEmpty(authToken))
+                request.SetRequestHeader("Authorization", $"Bearer {authToken}");
+
+            yield return request.SendWebRequest();
+
+            CommissionListResponse resp = null;
+            try { resp = JsonUtility.FromJson<CommissionListResponse>(request.downloadHandler.text); }
+            catch (Exception e) { Debug.LogError($"Commission list parse error: {e.Message}"); }
+
+            if (resp == null || !resp.success)
+            {
+                callback?.Invoke(false, ParseErrorMessage(request), null);
+                yield break;
+            }
+            callback?.Invoke(true, resp.message, resp.data);
+        }
+    }
+
     /// <summary>GET the last 10 winning numbers (history strip).</summary>
     public void GetRoundHistory(Action<bool, int[]> callback)
     {
@@ -1817,6 +1855,37 @@ public class ReferralItem
     public string mobile_masked;   // e.g. 98••••3210
     public string joined_at;       // yyyy-MM-dd
     public string status;          // "pending" | "earned"
+}
+
+[Serializable]
+public class CommissionListResponse
+{
+    public bool success;
+    public string message;
+    public CommissionListData data;
+}
+
+[Serializable]
+public class CommissionListData
+{
+    public int mlm_level;
+    public string total_mlm_earned;   // server sends number_format(...) - a STRING
+    public CommissionItem[] commissions;
+}
+
+[Serializable]
+public class CommissionItem
+{
+    public int id;
+    public int round_id;
+    public string player_name;
+    public string player_mobile;   // already masked server-side
+    public int player_level;
+    public string direction;
+    public string base_amount;     // the bet the cut was taken from
+    public string percentage;      // this player's rate on that bet
+    public string amount;          // what they actually earned
+    public string created_at;      // ISO-8601
 }
 
 [Serializable]

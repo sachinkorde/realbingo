@@ -17,7 +17,7 @@ public class NumberButton : MonoBehaviour
     private void Start()
     {
         // Parse the hex color #F53B3B
-        ColorUtility.TryParseHtmlString("#F53B3B", out activeColor);
+        //ColorUtility.TryParseHtmlString("#F53B3B", out activeColor);
 
         btn = GetComponent<Button>();
 
@@ -85,7 +85,7 @@ public class NumberButton : MonoBehaviour
         if (buttonBackground)
         {
             // If active -> Red (#F53B3B), else -> White (#FFFFFF)
-            buttonBackground.color = isActive ? activeColor : defaultColor;
+            //buttonBackground.color = isActive ? activeColor : defaultColor;
         }
     }
 }

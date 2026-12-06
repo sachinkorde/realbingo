@@ -92,3 +92,12 @@ secrets.json
 
 # ── Claude Code ──────────────────────────────────────────────────────────────
 .claude/settings.local.json
+
+# UI refresh art pipeline: tools/ is the source of truth and is tracked.
+# out/ is regenerable from those scripts (34M) and backup/ is just copies of
+# GameScene.unity that git history already holds (18M).
+UI_Staging/out/
+UI_Staging/backup/
+
+# Unity crash-recovery scene dumps
+Assets/_Recovery/
