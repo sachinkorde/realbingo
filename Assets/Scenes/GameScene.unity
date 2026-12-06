@@ -10520,7 +10520,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 0}
+      - m_Target: {fileID: 1158547685}
         m_TargetAssemblyTypeName: CommissionPanel, Assembly-CSharp
         m_MethodName: OpenPanel
         m_Mode: 1
